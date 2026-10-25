@@ -11,9 +11,6 @@ const definition: CrudDefinition<Client> = {
   foreignKeys: [],
 };
 
-/**
- * Бізнес-логіка роботи з клієнтами. Репозиторій схований всередині базового CrudService.
- */
 export class ClientService extends CrudService<Client> {
   constructor() {
     super(definition);

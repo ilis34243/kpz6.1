@@ -18,9 +18,7 @@ const validateHall = (body: Record<string, unknown>, optional: boolean): ErrorVa
 
   requireText(errors, 'name', body.name, 80, optional);
 
-  if (body.capacity === undefined && optional) {
-    // capacity is optional on update
-  } else if (!isPositiveInt(body.capacity)) {
+  if ((body.capacity !== undefined || !optional) && !isPositiveInt(body.capacity)) {
     errors.push({ capacity: 'capacity must be a positive integer' });
   }
 
