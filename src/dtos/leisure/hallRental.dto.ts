@@ -3,6 +3,7 @@ import {
   requireAtLeastOne,
   requireChronology,
   requireDate,
+  requireEnum,
   requireForeignId,
 } from 'dtos/leisure/helpers';
 import { RentalStatus } from 'orm/entities/leisure/types';
@@ -45,9 +46,7 @@ const validateHallRental = (body: Record<string, unknown>, optional: boolean): E
     errors.push({ total_cost: 'total_cost must be a number with up to two decimals' });
   }
 
-  if (body.status !== undefined && RENTAL_STATUSES.indexOf(String(body.status)) === -1) {
-    errors.push({ status: `status must be one of ${RENTAL_STATUSES.join(', ')}` });
-  }
+  requireEnum(errors, 'status', body.status, RENTAL_STATUSES);
 
   if (optional) {
     requireAtLeastOne(errors, body, ['hall_id', 'client_id', 'start_datetime', 'end_datetime', 'total_cost', 'status']);

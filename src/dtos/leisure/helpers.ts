@@ -1,13 +1,13 @@
+import validator from 'validator';
+
 import { ErrorValidation } from 'utils/response/custom-error/types';
 
-export const isPositiveInt = (value: unknown): boolean => {
-  const text = String(value);
-  return /^\d+$/.test(text) && parseInt(text, 10) > 0;
-};
+export const isPositiveInt = (value: unknown): boolean => validator.isInt(String(value), { gt: 0 });
 
-export const isParsableDate = (value: unknown): boolean => !Number.isNaN(Date.parse(String(value)));
+export const isParsableDate = (value: unknown): boolean => validator.isISO8601(String(value));
 
-export const isNonNegativeNumber = (value: unknown): boolean => /^\d+(\.\d{1,2})?$/.test(String(value));
+export const isNonNegativeNumber = (value: unknown): boolean =>
+  validator.isFloat(String(value), { min: 0 }) && validator.matches(String(value), /^\d+(\.\d{1,2})?$/);
 
 export const requireText = (
   errors: ErrorValidation[],
@@ -18,14 +18,14 @@ export const requireText = (
 ): void => {
   const text = value === undefined || value === null ? '' : String(value).trim();
 
-  if (text.length === 0) {
+  if (validator.isEmpty(text)) {
     if (!optional) {
       errors.push({ [field]: `${field} is required` });
     }
     return;
   }
 
-  if (text.length > maxLength) {
+  if (!validator.isLength(text, { max: maxLength })) {
     errors.push({ [field]: `${field} must be shorter than ${maxLength} characters` });
   }
 };
@@ -45,6 +45,15 @@ export const requireDate = (errors: ErrorValidation[], field: string, value: unk
   }
   if (!isParsableDate(value)) {
     errors.push({ [field]: `${field} must be a valid ISO 8601 date` });
+  }
+};
+
+export const requireEnum = (errors: ErrorValidation[], field: string, value: unknown, allowed: string[]): void => {
+  if (value === undefined) {
+    return;
+  }
+  if (!validator.isIn(String(value), allowed)) {
+    errors.push({ [field]: `${field} must be one of ${allowed.join(', ')}` });
   }
 };
 

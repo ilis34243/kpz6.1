@@ -1,4 +1,11 @@
-import { requireAtLeastOne, requireChronology, requireDate, requireForeignId, requireText } from 'dtos/leisure/helpers';
+import {
+  requireAtLeastOne,
+  requireChronology,
+  requireDate,
+  requireEnum,
+  requireForeignId,
+  requireText,
+} from 'dtos/leisure/helpers';
 import { EventType } from 'orm/entities/leisure/types';
 import { ErrorValidation } from 'utils/response/custom-error/types';
 
@@ -29,9 +36,7 @@ const validateEvent = (body: Record<string, unknown>, optional: boolean): ErrorV
   requireDate(errors, 'end_datetime', body.end_datetime, optional);
   requireChronology(errors, body.start_datetime, body.end_datetime);
 
-  if (body.type !== undefined && EVENT_TYPES.indexOf(String(body.type)) === -1) {
-    errors.push({ type: `type must be one of ${EVENT_TYPES.join(', ')}` });
-  }
+  requireEnum(errors, 'type', body.type, EVENT_TYPES);
 
   if (optional) {
     requireAtLeastOne(errors, body, ['name', 'type', 'start_datetime', 'end_datetime', 'hall_id']);

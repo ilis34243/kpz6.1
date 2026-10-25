@@ -21,7 +21,7 @@ const validateClient = (body: Record<string, unknown>, optional: boolean): Error
   requireText(errors, 'full_name', body.full_name, 80, optional);
   requireText(errors, 'phone', body.phone, 20, optional);
 
-  if (body.phone !== undefined && !/^\+?[\d\s-]{6,20}$/.test(String(body.phone))) {
+  if (body.phone !== undefined && !validator.matches(String(body.phone), /^\+?[\d\s-]{6,20}$/)) {
     errors.push({ phone: 'phone must contain digits, optional leading + and spaces' });
   }
 

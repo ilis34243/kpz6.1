@@ -1,4 +1,6 @@
-import { isPositiveInt, requireAtLeastOne, requireForeignId, requireText } from 'dtos/leisure/helpers';
+import validator from 'validator';
+
+import { requireAtLeastOne, requireForeignId, requireText } from 'dtos/leisure/helpers';
 import { ErrorValidation } from 'utils/response/custom-error/types';
 
 export interface CreateFeedbackDto {
@@ -26,7 +28,7 @@ const validateFeedback = (body: Record<string, unknown>, optional: boolean): Err
     if (!optional) {
       errors.push({ rating: 'rating is required' });
     }
-  } else if (!isPositiveInt(body.rating) || Number(body.rating) > 5) {
+  } else if (!validator.isInt(String(body.rating), { gt: 0, lt: 6 })) {
     errors.push({ rating: 'rating must be an integer between 1 and 5' });
   }
 

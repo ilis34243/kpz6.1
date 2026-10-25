@@ -1,8 +1,9 @@
 import { Router } from 'express';
 
 import { create, destroy, edit, list, show } from 'controllers/leisure/events';
-import { validateCreateEventDto, validateUpdateEventDto } from 'dtos/leisure/event.dto';
-import { validateDto } from 'middleware/validation/leisure/validateDto';
+import { validatorCreateEvent } from 'middleware/validation/leisure/event/validatorCreateEvent';
+import { validatorUpdateEvent } from 'middleware/validation/leisure/event/validatorUpdateEvent';
+import { asyncHandler } from 'utils/asyncHandler';
 
 const router = Router();
 
@@ -10,9 +11,9 @@ router.get('/', list);
 
 router.get('/:id([0-9]+)', show);
 
-router.post('/', [validateDto(validateCreateEventDto, 'Create', 'Event')], create);
+router.post('/', asyncHandler(validatorCreateEvent), create);
 
-router.patch('/:id([0-9]+)', [validateDto(validateUpdateEventDto, 'Update', 'Event')], edit);
+router.patch('/:id([0-9]+)', asyncHandler(validatorUpdateEvent), edit);
 
 router.delete('/:id([0-9]+)', destroy);
 

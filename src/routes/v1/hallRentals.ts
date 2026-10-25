@@ -1,8 +1,9 @@
 import { Router } from 'express';
 
 import { create, destroy, edit, list, show } from 'controllers/leisure/hallRentals';
-import { validateCreateHallRentalDto, validateUpdateHallRentalDto } from 'dtos/leisure/hallRental.dto';
-import { validateDto } from 'middleware/validation/leisure/validateDto';
+import { validatorCreateHallRental } from 'middleware/validation/leisure/hallRental/validatorCreateHallRental';
+import { validatorUpdateHallRental } from 'middleware/validation/leisure/hallRental/validatorUpdateHallRental';
+import { asyncHandler } from 'utils/asyncHandler';
 
 const router = Router();
 
@@ -10,9 +11,9 @@ router.get('/', list);
 
 router.get('/:id([0-9]+)', show);
 
-router.post('/', [validateDto(validateCreateHallRentalDto, 'Create', 'Hall rental')], create);
+router.post('/', asyncHandler(validatorCreateHallRental), create);
 
-router.patch('/:id([0-9]+)', [validateDto(validateUpdateHallRentalDto, 'Update', 'Hall rental')], edit);
+router.patch('/:id([0-9]+)', asyncHandler(validatorUpdateHallRental), edit);
 
 router.delete('/:id([0-9]+)', destroy);
 
